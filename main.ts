@@ -17,6 +17,17 @@ function validateLine(line: string): void {
   if (line.trim().length === 0) {
     throw new Error("entry text must not be whitespace only");
   }
+  if (line !== line.trim()) {
+    throw new Error("entry text must not have leading or trailing whitespace");
+  }
+  // The scorer counts non-whitespace characters, so gate on those too:
+  // a line padded with spaces must not slip past the 140-char limit.
+  const nonWhitespace = line.replace(/\s/g, "").length;
+  if (nonWhitespace < 1 || nonWhitespace > 140) {
+    throw new Error(
+      `entry text must be 1-140 non-whitespace characters, got ${nonWhitespace}`,
+    );
+  }
   if (line.includes("\n") || line.includes("\r")) {
     throw new Error("entry line must be exactly one line (no newline)");
   }
