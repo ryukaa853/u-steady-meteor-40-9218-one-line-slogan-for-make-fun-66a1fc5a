@@ -31,6 +31,20 @@ function validateLine(line: string): void {
   if (line.includes("\n") || line.includes("\r")) {
     throw new Error("entry line must be exactly one line (no newline)");
   }
+  // Invisible control characters (tab, NUL, DEL, ...) would hide in the
+  // scored text, so reject any character below U+0020 or U+007F outright.
+  if ([...line].some((ch) => ch.charCodeAt(0) < 32 || ch.charCodeAt(0) === 127)) {
+    throw new Error("entry text must not contain control characters");
+  }
+  // Two adjacent spaces inflate the raw length without adding scored
+  // content, so require single-space separation between words.
+  if (/\s{2,}/.test(line)) {
+    throw new Error("entry text must not contain consecutive whitespace");
+  }
+  // A one-liner needs real words, not just punctuation or digits.
+  if (line.split(/\s+/).length < 3 || !/[A-Za-z]/.test(line)) {
+    throw new Error("entry text must contain at least three words with a letter");
+  }
 }
 
 validateLine(LINE);
